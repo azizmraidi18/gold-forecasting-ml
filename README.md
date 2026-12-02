@@ -25,7 +25,22 @@ Ce projet compare **10 approches** pour prédire le rendement journalier de l'or
 
 ## Résultats
 
-Les tableaux complets sont générés dans [`results/RESULTS.md`](results/RESULTS.md) à chaque exécution du notebook.
+Les tableaux complets sont générés dans [`results/RESULTS.md`](results/RESULTS.md) à chaque exécution du notebook. Extrait de la dernière exécution (test du 2024-01-02 au 2026-11-30, 733 jours, une graine par modèle, frais de 3 pb) :
+
+| | R² hors échantillon (%) | Sharpe | Rendement total (%) | Drawdown max (%) |
+|---|---|---|---|---|
+| Buy & Hold | n/a | 0.97 | 74.91 | -33.90 |
+| Tendance EMA 50/200 | n/a | 0.97 | 70.08 | -33.67 |
+| Random Forest | 0.294 | 0.97 | 50.44 | -14.88 |
+| LSTM | -0.276 | 0.97 | 47.20 | -23.88 |
+| ARIMA(1,0,1) | 0.254 | 0.94 | 57.61 | -33.35 |
+| CNN-LSTM | 0.264 | 0.85 | 58.37 | -38.16 |
+
+**Ce qu'on observe :**
+- Aucun modèle ne bat clairement la marche aléatoire : les R² hors échantillon vont de -1,96 % à +0,29 %, des écarts qui ressemblent à du bruit.
+- Aucune stratégie ne dépasse le Buy & Hold en ratio de Sharpe (0,97 au mieux pour tous). Le Random Forest et le LSTM ont un drawdown plus faible, mais parce qu'ils ne sont investis qu'environ 54 % du temps, et ils gagnent moins.
+- L'avantage apparent des modèles qui changent souvent de position disparaît avec les frais : le Sharpe du Random Forest passe de 1,20 sans frais à 0,97 à 3 pb.
+- Une seule graine, un seul découpage et un seul régime de marché : ces résultats ne prouvent pas qu'un modèle soit meilleur qu'un autre (voir la conclusion du notebook).
 
 | Métriques de prévision | Backtest sur la période de test |
 |---|---|
@@ -60,11 +75,14 @@ gold-forecasting-ml/
 ## Lancer le projet
 
 ```bash
-git clone https://github.com/<ton-compte>/gold-forecasting-ml.git
+git clone https://github.com/azizmraidi18/gold-forecasting-ml.git
 cd gold-forecasting-ml
+python -m venv .venv && .venv/Scripts/activate   # Windows ; sous Linux/macOS : source .venv/bin/activate
 pip install -r requirements.txt
 jupyter notebook gold_forecasting.ipynb
 ```
+
+Testé avec Python 3.12 et TensorFlow 2.22. L'exécution complète du notebook prend environ 2 minutes sur CPU.
 
 Par défaut, les données journalières du contrat à terme sur l'or (GC=F) sont téléchargées depuis Yahoo Finance. Pour utiliser les données de ton courtier, exporte les barres journalières XAUUSD depuis MetaTrader 5 et place le fichier dans `data/xauusd_d1.csv` (voir [`data/README.md`](data/README.md)).
 

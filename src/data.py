@@ -25,6 +25,9 @@ def load_gold(csv_path="data/xauusd_d1.csv", start="2010-01-01", ticker="GC=F"):
 
     df = df[~df.index.duplicated()].sort_index()
     df = df[df["close"] > 0].dropna(subset=["open", "high", "low", "close"])
+    # La barre du jour est incomplète tant que la séance n'est pas finie : on l'écarte,
+    # sinon elle devient la cible du dernier jour et les résultats changent à chaque exécution.
+    df = df[df.index < pd.Timestamp.today().normalize()]
     print(f"Données : {source} | {len(df)} jours | {df.index[0].date()} -> {df.index[-1].date()}")
     return df
 
